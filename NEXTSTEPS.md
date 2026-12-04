@@ -15,4 +15,3 @@ Maintained by /checkpoint: one thread per branch, pruned when the branch merges.
 - **Why**: agni's s-expression parser reads lent bytes through `BorrowBytes` (panyam/agni#2135), and it needs a tagged goutils to bump to.
 - **Where it stopped**: `memfs` open files lend their contents. The CHANGELOG has it under `[Unreleased]`, and CAPABILITIES.md still says 0.1.16.
 - **Next action**: run `/release` for v0.1.17, then bump goutils in agni.
-- **Open questions**: should a test check that a memfs mounted in `mountfs` still lends? It does today, because `mountfs.Open` returns inner files unwrapped.

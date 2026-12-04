@@ -8,6 +8,8 @@ import (
 	"sync"
 	"testing"
 	"testing/fstest"
+
+	"github.com/panyam/goutils/memfs"
 )
 
 var (
@@ -193,5 +195,25 @@ func TestContentSumAsksTheMountThatHoldsTheFile(t *testing.T) {
 		if _, _, ok := r.ContentSum(name); ok {
 			t.Errorf("ContentSum(%s) = ok; want false", name)
 		}
+	}
+}
+
+func TestAFileFromAMountedMemfsStillLendsItsContents(t *testing.T) {
+	data := []byte("(kicad_pcb)")
+	m, err := memfs.New(map[string][]byte{"b/a.kicad_pcb": data})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := New(Mount{Name: "m", FS: m}).Open("m/b/a.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	l, ok := f.(interface{ BorrowBytes() []byte })
+	if !ok {
+		t.Fatalf("a file opened through a mount is a %T, which lends nothing", f)
+	}
+	if b := l.BorrowBytes(); &b[0] != &data[0] {
+		t.Fatal("the mount lent a copy, want the slice the memfs holds")
 	}
 }
