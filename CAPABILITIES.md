@@ -9,7 +9,7 @@
 - thread-safe-map: Map with read/write transactions
 - batch-reduction: Customizable reducers with batch collection
 - channel-lifecycle: Built-in channel-based goroutine lifecycle management
-- memfs: concurrency-safe in-memory fs.FS with os-style writes (WriteFile, MkdirAll, Remove, Rename)
+- memfs: concurrency-safe in-memory fs.FS with os-style writes (WriteFile, MkdirAll, Remove, Rename), whose open files lend their bytes (BorrowBytes)
 - mountfs: composes named fs.FS values into one fs.FS whose top-level directories are the mounts
 
 ## Module

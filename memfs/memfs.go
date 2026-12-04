@@ -13,6 +13,7 @@
 package memfs
 
 import (
+	"bytes"
 	"errors"
 	"io/fs"
 	"path"
@@ -45,12 +46,39 @@ func New(files map[string][]byte) (*FS, error) {
 	return m, nil
 }
 
-// Open implements fs.FS.
+// Open implements fs.FS. An open file lends its contents through BorrowBytes, so a parser that
+// would otherwise copy the file whole can read it in place. The lent slice is the one the FS holds.
+// Every write puts a new slice in its place and none writes into an old one, so lent bytes never
+// change. The caller must not write to them either.
 func (m *FS) Open(name string) (fs.File, error) {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
-	return m.files.Open(name)
+	f, err := m.files.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	if mf, ok := m.files[name]; ok && !mf.Mode.IsDir() {
+		return &file{f: f, r: bytes.NewReader(mf.Data), b: mf.Data}, nil
+	}
+	return f, nil
 }
+
+// file is an open regular file. It reads, seeks and reads at an offset as fstest's own file does,
+// and lends its contents.
+type file struct {
+	f fs.File
+	r *bytes.Reader
+	b []byte
+}
+
+func (f *file) Stat() (fs.FileInfo, error)                { return f.f.Stat() }
+func (f *file) Close() error                              { return f.f.Close() }
+func (f *file) Read(p []byte) (int, error)                { return f.r.Read(p) }
+func (f *file) Seek(off int64, whence int) (int64, error) { return f.r.Seek(off, whence) }
+func (f *file) ReadAt(p []byte, off int64) (int, error)   { return f.r.ReadAt(p, off) }
+
+// BorrowBytes returns the file's contents without copying them. The caller must not write to them.
+func (f *file) BorrowBytes() []byte { return f.b }
 
 // ReadFile implements fs.ReadFileFS. The returned slice is a copy the caller may modify.
 func (m *FS) ReadFile(name string) ([]byte, error) {

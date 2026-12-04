@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). Releases before v0.1.14 were
 tag-only and are not back-filled.
 
+## [Unreleased]
+
+### Added
+
+- `memfs`: a file opened from an `FS` lends its contents through `BorrowBytes() []byte`, also
+  through `fs.Sub`. A parser that would copy a file whole can read the bytes the `FS` holds instead.
+  agni's s-expression parser copied an 81 MB board this way in a browser worker (panyam/agni#2132).
+  Writes put a new slice in place and never write into an old one, so lent bytes don't change.
+
 ## [v0.1.16] - 2026-11-21
 
 ### Removed
