@@ -274,3 +274,39 @@ func TestConcurrentReadsAndWrites(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestAnOpenFileLendsItsContents(t *testing.T) {
+	data := []byte("(kicad_pcb)")
+	m, err := New(map[string][]byte{"b/a.kicad_pcb": data})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sub, err := fs.Sub(m, "b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := sub.Open("a.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	l, ok := f.(interface{ BorrowBytes() []byte })
+	if !ok {
+		t.Fatalf("an open file is a %T, which lends nothing", f)
+	}
+	b := l.BorrowBytes()
+	if &b[0] != &data[0] {
+		t.Fatal("the file lent a copy, want the slice the FS holds")
+	}
+	if err := m.WriteFile("b/a.kicad_pcb", []byte("(other)"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if string(b) != "(kicad_pcb)" {
+		t.Errorf("a write after Open changed the lent bytes to %q", b)
+	}
+	if d, err := m.Open("b"); err != nil {
+		t.Fatal(err)
+	} else if _, ok := d.(interface{ BorrowBytes() []byte }); ok {
+		t.Error("a directory lends bytes")
+	}
+}
