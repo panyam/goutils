@@ -1,3 +1,4 @@
+# local-ci: github-only. vulncheck runs weekly and on tags, and files issues with GitHub's token.
 name: vulncheck
 
 # Scans for known vulnerabilities weekly and on each tag, and files a P1 issue when the scan

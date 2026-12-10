@@ -8,6 +8,7 @@ on:
 
 jobs:
   test:
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,8 +18,4 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Test
-        run: go test -race ./...
-
-      - name: Test the filesystem packages as wasm under Node
-        run: PATH="$(go env GOROOT)/lib/wasm:$PATH" GOOS=js GOARCH=wasm go test ./memfs ./mountfs
+      - run: make ci-test
