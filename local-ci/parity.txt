@@ -1,0 +1,2 @@
+# old command -> where it went, or why it's gone
+PATH="$(go env GOROOT)/lib/wasm:$PATH" GOOS=js GOARCH=wasm go test ./memfs ./mountfs -> Makefile test-wasm, under env -i so wasm_exec.js gets only HOME, TMPDIR and PATH
