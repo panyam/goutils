@@ -5,7 +5,9 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). Releases before v0.1.14 were
 tag-only and are not back-filled.
 
-## [Unreleased]
+## [v0.1.20] - 2026-12-18
+
+v0.1.18 and v0.1.19 were tag-only releases of CI and tooling changes, with no change to the packages.
 
 ### Fixed
 
