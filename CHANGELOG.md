@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). Releases before v0.1.14 were
 tag-only and are not back-filled.
 
+## [Unreleased]
+
+### Fixed
+
+- `utils`: `JsonDecodeBytes`, `JsonReadFile` and `JsonWriteFile` return decode and write errors. They
+  used to call `log.Fatal` and exit the process, for example when servicekit's `JSONGet` got an HTML
+  response (#16).
+- `dal`: `JsonField.Scan` returns an error for JSON that isn't an object, such as `[1]`. It used to
+  panic (#16).
+
 ## [v0.1.17] - 2026-12-04
 
 ### Added
