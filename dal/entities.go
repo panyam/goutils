@@ -15,8 +15,10 @@ func (j *JsonField) Map() map[string]interface{} {
 	return *j
 }
 
+// Scan implements sql.Scanner. It decodes a JSON object held in a string column into j.
+// A nil value or the string "null" leaves j untouched. A non-string value, invalid JSON, or JSON
+// that isn't an object returns an error and leaves j untouched.
 func (j *JsonField) Scan(value interface{}) error {
-	// Scan scan value into Jsonb, implements sql.Scanner interface
 	if value != nil && value != "null" {
 		bytes, ok := value.(string)
 		if !ok {
@@ -27,7 +29,11 @@ func (j *JsonField) Scan(value interface{}) error {
 		if err != nil {
 			return err
 		}
-		*j = JsonField(res.(map[string]interface{}))
+		obj, ok := res.(map[string]interface{})
+		if !ok {
+			return fmt.Errorf("JsonField: expected a JSON object, got %T", res)
+		}
+		*j = JsonField(obj)
 	}
 	return nil
 }
